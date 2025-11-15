@@ -31,110 +31,124 @@ export function createProduct(req, res) {
 }
 
 // Get all products
-export function getAllProducts(req, res) {
-  if (isAdmin(req)) {
-    // Admin can see all products
-    Product.find()
-      .then((products) => {
-        res.json(products);
-      })
-      .catch((error) => {
-        res.status(500).json({
-          message: "Error fetching products",
-          error: error.message,
-        });
-      });
-  } else {
-    // Regular users see only available products
-    Product.find({ isAvailable: "true" })
-      .then((products) => {
-        res.json(products);
-      })
-      .catch((error) => {
-        res.status(500).json({
-          message: "Error fetching products",
-          error: error.message,
-        });
-      });
-  }
-}
-
-export function deleteProduct(req, res) {
-  if (!isAdmin(req)) {
-    res.status(403).json({
-      message: "Only admin can delete product",
-    });
-    return;
-  }
-
-  // Either take from URL param or body
-  const productID = req.params.productID || req.body.productID;
-
-  if (!productID) {
-    res.status(400).json({
-      message: "Product ID is required",
-    });
-    return;
-  }
-
-  Product.deleteOne({ productID: productID })
-    .then((result) => {
-      if (result.deletedCount === 0) {
-        res.status(404).json({
-          message: "Product not found",
-        });
-      } else {
-        res.json({
-          message: "Product deleted successfully",
-        });
-      }
-    })
-    .catch((error) => {
-      res.status(500).json({
-        message: "Error deleting product",
-        error: error.message,
-      });
-    });
-}
-
-export function updateProduct(req,res){
-    if(!isAdmin(req)){
-        res.status(403).json({
-            message : "Only admin can update products"
-        })
-        return
+export async function getAllProducts(req, res) {
+  try {
+    if (isAdmin(req)) {
+      // Admin: See all products
+      const products = await Product.find();
+      return res.json(products);
+    } else {
+      // User: See only available products
+      const products = await Product.find({ isAvailable: "true" });
+      return res.json(products);
     }
-    const productID = req.params.productID
-
-    Product.updateOne({productID : productID},req.body).then(
-        ()=>{
-            res.json({
-                message : "Product updated successully"
-            })
-        }
-    )
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching products",
+      error: error.message,
+    });
+  }
 }
 
-export function getProductById(req,res){
-    const productID = req.params.productID
 
-    Product.findOne({productID : productID}).then(
-        (product)=>{
-            if (product == null){
-                res.status(404).json({
-                    message : "Product not found"
-                })
-            }
-            else{
-                res.json(product)
-            }
-        }
-    ).catch(
-        (error)=>{
-            res.status(500).json({
-                message : "Error fetching product",
-                error : error.message
-            })
-        }
-    )
+
+
+export async function deleteProduct(req, res) {
+  try {
+    if (!isAdmin(req)) {
+      return res.status(403).json({
+        message: "Only admin can delete product",
+      });
+    }
+
+    const productID = req.params.productID || req.body.productID;
+
+    if (!productID) {
+      return res.status(400).json({
+        message: "Product ID is required",
+      });
+    }
+
+    const result = await Product.deleteOne({ productID });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json({
+      message: "Product deleted successfully",
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting product",
+      error: error.message,
+    });
+  }
+}
+
+
+
+
+export async function updateProduct(req, res) {
+  try {
+    if (!isAdmin(req)) {
+      return res.status(403).json({
+        message: "Only admin can update products",
+      });
+    }
+
+    const productID = req.params.productID;
+
+    if (!productID) {
+      return res.status(400).json({
+        message: "Product ID is required",
+      });
+    }
+
+    const result = await Product.updateOne({ productID }, req.body);
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json({
+      message: "Product updated successfully",
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating product",
+      error: error.message,
+    });
+  }
+}
+
+
+
+
+export async function getProductById(req, res) {
+  try {
+    const productID = req.params.productID;
+
+    const product = await Product.findOne({ productID });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json(product);
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching product",
+      error: error.message,
+    });
+  }
 }
