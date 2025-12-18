@@ -3,8 +3,12 @@ import mongoose from "mongoose";
 import userRouter from "./routes/userRouter.js";
 import jwt from "jsonwebtoken";
 import productRouter from "./routes/productRouter.js";
+import cors from "cors";
+import dotenv from "dotenv";
 
-const mongoURI = "mongodb+srv://chathuka:Chathuka%409911@cluster0.tqvbcgd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+dotenv.config();
+
+const mongoURI = process.env.MONGO_URL;
 
 // Connect to MongoDB with error handling
 mongoose.connect(mongoURI)
@@ -18,6 +22,8 @@ mongoose.connect(mongoURI)
 const app = express();
 const PORT = 3000;
 
+app.use(cors())
+
 app.use(express.json());
 
 // JWT Middleware (applied globally, like in your original code)
@@ -29,7 +35,7 @@ app.use((req, res, next) => {
 
         console.log("Token:", token);
 
-        jwt.verify(token, "secretKey96$2025", (error, content) => {
+        jwt.verify(token, process.env.JWT_SECRET, (error, content) => {
             if (error || content == null) {
                 console.log("Invalid token");
                 return res.status(401).json({
@@ -48,8 +54,8 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use("/products", productRouter);
-app.use("/users", userRouter);
+app.use("/api/products", productRouter);
+app.use("/api/users", userRouter);
 
 // Start server
 app.listen(PORT, () => {
