@@ -9,7 +9,7 @@ productRouter.get("/", getAllProducts);
 productRouter.get("/:productID",getProductById);
 
 // POST new product
-productRouter.post("/create", createProduct);
+productRouter.post("/", createProduct);
 
 productRouter.delete("/:productID",deleteProduct);
 

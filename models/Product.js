@@ -35,20 +35,25 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    model: {
+      type: String, 
+      required: true,
+      default: "Standard"
+    },
     brand: {
       type: String,
       required: true,
-      default: "No brand",
+      default: "Generic",
     },
     stock: {
-      type: String,
+      type: Number,
       required: true,
-      default: "0",
+      default: 0,
     },
     isAvailable: {
-      type: String,
+      type: Boolean,
       required: true,
-      default: "true",
+      default: true,
     },
   },
   { timestamps: true }
