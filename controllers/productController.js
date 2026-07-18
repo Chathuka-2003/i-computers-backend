@@ -3,7 +3,7 @@ import { isAdmin } from "./userController.js"; // Make sure userController.js ex
 
 // Create a new product
 export function createProduct(req, res) {
-  // Check if user is admin
+  // Check if user is admin 
   if (!isAdmin(req)) {
     res.status(403).json({
       message: "forbidden",
