@@ -14,7 +14,7 @@ export function createProduct(req, res) {
   // Create new Product instance
   const product = new Product(req.body);
 
-  // Save product to MongoDB
+  // Save product to MongoDB 
   product
     .save()
     .then(() => {
